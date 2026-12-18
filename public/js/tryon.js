@@ -4,9 +4,12 @@ const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const SIZE_LIMIT = 1.5 * 1024 * 1024; // keeps both photos under the hosting limit for one request
 
+const loading = { person: null, garment: null };
+
 const state = {
   person: null,
   garment: null,
+  garmentSmall: null, // a smaller copy of the garment photo, sent for the description
   itemId: "", // a shared item opened from a seller's link
   shared: null,
   quality: { person: [], garment: [] },
@@ -67,12 +70,21 @@ function setBusy(on) {
   if (on) startTimer(); else stopTimer();
 }
 
-async function post(url, body) {
+async function post(url, body, timeoutMs) {
   let res;
   try {
-    res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  } catch {
-    throw new Error("Could not reach the InSight Fit server. Is it still running in Termux?");
+    res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}) });
+  } catch (e) {
+    if (e && e.name === "TimeoutError") {
+      const slow = new Error("This is taking too long. Press Try the description again in a moment.");
+      slow.timeout = true;
+      throw slow;
+    }
+    const err = new Error(navigator.onLine === false
+      ? "You seem to be offline. Check your internet connection and try again."
+      : "The connection dropped before InSight Fit could answer. Check your internet connection and try again.");
+    err.network = true;
+    throw err;
   }
   let data = {};
   try { data = await res.json(); } catch { /* not JSON */ }
@@ -208,6 +220,15 @@ function checkLine(kind, issues) {
   return `Photo check: ${issues.map((c) => `${who} ${CHECK_TEXT[c]}`).join(" ")}`;
 }
 
+function smallJpeg(canvas, side) {
+  const scale = Math.min(1, side / Math.max(canvas.width, canvas.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(canvas.width * scale));
+  c.height = Math.max(1, Math.round(canvas.height * scale));
+  c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8);
+}
+
 // Re-draws the photo as a JPEG of at most 1600 px. This also drops hidden metadata such as GPS location.
 async function prepare(file, kind) {
   let canvas;
@@ -222,7 +243,7 @@ async function prepare(file, kind) {
     const c = side === 1600 ? canvas : await toCanvas(file, side);
     for (const quality of [0.85, 0.7, 0.55]) {
       const blob = await new Promise((resolve) => c.toBlob(resolve, "image/jpeg", quality));
-      if (blob && blob.size <= SIZE_LIMIT) return { dataUrl: await blobToDataUrl(blob), issues };
+      if (blob && blob.size <= SIZE_LIMIT) return { dataUrl: await blobToDataUrl(blob), issues, small: smallJpeg(canvas, 1024) };
     }
   }
   throw new Error("That photo is still too large after shrinking it. Try a smaller one.");
@@ -231,30 +252,37 @@ async function prepare(file, kind) {
 async function loadPhoto(kind, file, input) {
   clearError();
   state[kind] = null;
+  if (kind === "garment") state.garmentSmall = null;
   state.quality[kind] = [];
   $(`${kind}-preview`).hidden = true;
   $(`${kind}-check`).hidden = true;
   if (!file) return;
   say("Preparing the photo…");
   try {
-    const { dataUrl, issues } = await prepare(file, kind);
+    const { dataUrl, issues, small } = await prepare(file, kind);
     state[kind] = dataUrl;
+    if (kind === "garment") state.garmentSmall = small;
     state.quality[kind] = issues;
     const line = checkLine(kind, issues);
     $(`${kind}-check`).textContent = line;
     $(`${kind}-check`).hidden = false;
     $(`${kind}-img`).src = dataUrl;
     $(`${kind}-preview`).hidden = false;
-    say(`${kind === "person" ? "Your photo is ready." : "The garment photo is ready."} ${line}`);
+    say(`${kind === "person" ? "Your photo is ready." : "The garment photo is ready."} ${line} Press Next to continue.`);
   } catch (e) {
     if (input) input.value = "";
     say("");
     showError(e.message, input || $(kind));
   }
 }
+function track(kind, promise) {
+  loading[kind] = promise;
+  promise.finally(() => { if (loading[kind] === promise) loading[kind] = null; });
+  return promise;
+}
 function onPick(kind) {
   const input = $(kind);
-  return loadPhoto(kind, input.files && input.files[0], input);
+  return track(kind, loadPhoto(kind, input.files && input.files[0], input));
 }
 $("person").addEventListener("change", () => onPick("person"));
 $("garment").addEventListener("change", () => onPick("garment"));
@@ -279,7 +307,7 @@ $("use-seller-photo").addEventListener("click", () => {
   const photo = loadSellerPhoto();
   if (!photo) return showSellerPick();
   $("garment").value = "";
-  return loadPhoto("garment", dataUrlToBlob(photo), null);
+  return track("garment", loadPhoto("garment", dataUrlToBlob(photo), null));
 });
 
 /* ---------- try-on and description ---------- */
@@ -364,8 +392,16 @@ function renderDescription(d) {
 async function runDescribe() {
   $("retry").hidden = true;
   say("Writing the description…");
+  const payload = { resultId: state.resultId, ...(state.itemId ? { itemId: state.itemId } : { garment: state.garmentSmall || state.garment }), quality: state.quality };
   try {
-    const d = await post("/api/describe", { resultId: state.resultId, ...(state.itemId ? { itemId: state.itemId } : { garment: state.garment }), quality: state.quality });
+    let d;
+    try {
+      d = await post("/api/describe", payload, 110000);
+    } catch (e) {
+      if (!e.network) throw e;
+      await new Promise((resolve) => setTimeout(resolve, 2000)); // a dropped connection: try once more by itself
+      d = await post("/api/describe", payload, 110000);
+    }
     renderDescription(d);
     say("");
     announce(`Description ready. ${state.brief}`);
@@ -388,14 +424,13 @@ $("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (state.busy) return;
   clearError();
-  if (!state.person) return showError("Choose a photo of yourself first.", $("person"));
-  if (!state.garment && !state.itemId) return showError("Choose a photo of the garment first.", $("garment"));
+  if (!state.person) { goTo("person"); return showError("Choose a photo of yourself first.", $("person")); }
+  if (!state.garment && !state.itemId) { goTo("garment"); return showError("Choose a photo of the garment first.", $("garment")); }
   if (!$("consent").checked) return showError("Please tick the box to confirm you agree.", $("consent"));
 
   setBusy(true);
-  speechStop();
-  setResultVisible(false);
-  $("desc").hidden = true;
+  clearResult();
+  goTo("result");
   say("Making your try-on. This usually takes under a minute.");
   try {
     const r = await post("/api/tryon", { person: state.person, ...(state.itemId ? { itemId: state.itemId } : { garment: state.garment }), consent: true });
@@ -405,12 +440,14 @@ $("form").addEventListener("submit", async (event) => {
     state.imageUrl = r.imageUrl;
     state.shareSummary = "";
     setResultVisible(true);
+    $("another").hidden = Boolean(state.itemId);
     renderShop();
     $("result").scrollIntoView({ block: "start" });
+    $("h-result").focus({ preventScroll: true });
     refreshQuota();
   } catch (e) {
     setBusy(false);
-    say("");
+    goTo("confirm");
     showError(e.message);
     refreshQuota();
     return;
@@ -568,6 +605,11 @@ function renderShop() {
   $("bank").hidden = !digits;
   addFacts($("bank-facts"), [["Bank", s.bank], ["Account name", s.holder], ["Account number", digits ? s.account : ""]]);
   $("shop-read").hidden = !canSpeak;
+  const wa = digitsOf(s.whatsapp);
+  $("wa-send").hidden = !(wa.length >= 8 && wa.length <= 15);
+  $("share-hint").textContent = $("wa-send").hidden
+    ? "Share the try-on opens your phone's share menu, where you choose who to send it to. This seller has not added a contact number."
+    : "Message on WhatsApp opens a chat with the seller that has your note, the description and a link to your try-on picture. The link stops working after about a day. Share the try-on lets you choose any other app.";
 
   const parts = [`Item: ${s.item}.`];
   if (s.price) parts.push(`Price: ${s.price}.`);
@@ -613,28 +655,47 @@ $("copy-acct").addEventListener("click", async () => {
   shopSay(ok ? "Account number copied." : "Could not copy. Please copy the number from the screen.");
 });
 
-function shareText() {
+function tryOnLink() {
+  return state.imageUrl ? new URL(state.imageUrl, location.href).href : "";
+}
+
+function shareText(link) {
   const s = currentSeller() || {};
   const note = $("share-note").value.trim();
   const head = `Try-on from InSight Fit${s.item ? ` for ${s.item}` : ""}${s.price ? ` (${s.price})` : ""}.`;
-  return [head, state.shareSummary, "This is a style preview, not a fit guarantee.", note ? `My note: ${note}` : ""]
+  return [
+    head,
+    link ? `My try-on picture (this link works for about a day): ${link}` : "",
+    state.shareSummary,
+    note ? `My note: ${note}` : "",
+    "This is a style preview, not a fit guarantee.",
+  ]
     .filter(Boolean)
     .join("\n\n");
 }
 
+// Opens a WhatsApp chat with the seller, with the message already written.
+$("wa-send").addEventListener("click", () => {
+  const number = digitsOf((currentSeller() || {}).whatsapp);
+  if (!number) return;
+  window.open(`https://wa.me/${number}?text=${encodeURIComponent(shareText(tryOnLink()))}`, "_blank", "noopener,noreferrer");
+  shopSay("WhatsApp is opening with your message ready. Press Send there.");
+});
+
 $("share").addEventListener("click", async () => {
-  const text = shareText();
   let file = null;
   try {
     const blob = await (await fetch(state.imageUrl)).blob();
     file = new File([blob], "insight-fit-tryon.jpg", { type: blob.type || "image/jpeg" });
   } catch { /* the message can still be shared without the picture */ }
+  const attach = Boolean(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  const text = shareText(attach ? "" : tryOnLink()); // without the picture attached, the message carries a link to it
   const payload = { title: "InSight Fit try-on", text };
-  if (file && navigator.canShare && navigator.canShare({ files: [file] })) payload.files = [file];
+  if (attach) payload.files = [file];
   if (navigator.share) {
     try {
       await navigator.share(payload);
-      shopSay(payload.files ? "Shared." : "Shared the message. Your browser could not attach the picture, so send it separately.");
+      shopSay("Shared.");
     } catch (e) {
       if (e && e.name !== "AbortError") shopSay("Sharing did not work. Nothing was sent.");
     }
@@ -642,7 +703,7 @@ $("share").addEventListener("click", async () => {
   }
   try {
     await navigator.clipboard.writeText(text);
-    shopSay("Sharing is not available here, so the message was copied. Send it to the seller together with the picture.");
+    shopSay("Sharing is not available here, so the message was copied. Paste it into a chat with the seller.");
   } catch {
     shopSay("Sharing is not available in this browser.");
   }
@@ -655,15 +716,23 @@ $("shop-read").addEventListener("click", () => {
 
 /* ---------- start over ---------- */
 
-$("reset").addEventListener("click", () => {
+function clearResult() {
   speechStop();
-  $("form").reset();
-  state.person = state.garment = state.resultId = null;
+  state.resultId = null;
   state.imageUrl = "";
   state.shareSummary = "";
   $("shop").hidden = true;
   $("share-note").value = "";
   $("shop-status").textContent = "";
+  $("desc").hidden = true;
+  $("retry").hidden = true;
+  $("result-img").removeAttribute("src");
+  setResultVisible(false);
+}
+
+$("reset").addEventListener("click", () => {
+  $("form").reset();
+  state.person = state.garment = state.garmentSmall = null;
   state.quality = { person: [], garment: [] };
   for (const id of ["person-check", "garment-check"]) {
     $(id).hidden = true;
@@ -671,17 +740,149 @@ $("reset").addEventListener("click", () => {
   }
   $("person-preview").hidden = true;
   $("garment-preview").hidden = true;
-  setResultVisible(false);
-  $("desc").hidden = true;
-  $("result-img").removeAttribute("src");
-  clearError();
-  say("");
-  window.scrollTo(0, 0);
-  $("person").focus();
+  clearResult();
+  goTo("person");
 });
+
+$("another").addEventListener("click", () => {
+  clearResult();
+  state.garment = state.garmentSmall = null;
+  state.quality.garment = [];
+  $("garment").value = "";
+  $("garment-preview").hidden = true;
+  $("garment-check").hidden = true;
+  goTo("garment");
+});
+
+/* ---------- steps: one screen at a time ---------- */
+
+const ORDER = ["person", "garment", "confirm", "result"];
+const HEADING = { person: "h-person", garment: "h-garment", confirm: "h-go" };
+const STEP_TITLE = { person: "Your photo", garment: "The garment", confirm: "Confirm and try it on" };
+const wiz = { current: "person" };
+const screenEl = (name) => document.querySelector(`[data-screen="${name}"]`);
+const flow = () => (state.itemId ? ["person", "confirm"] : ["person", "garment", "confirm"]);
+
+function canEnter(name) {
+  if (name === "person") return true;
+  if (name === "garment") return Boolean(state.person) && !state.itemId;
+  if (name === "confirm") return Boolean(state.person) && Boolean(state.garment || state.itemId);
+  if (name === "result") return Boolean(state.resultId) || state.busy;
+  return false;
+}
+function fallbackStep() {
+  if (!state.person) return "person";
+  if (!state.garment && !state.itemId) return "garment";
+  return "confirm";
+}
+function syncItemCard() {
+  $("item-card").hidden = !state.shared || wiz.current === "result";
+}
+function renderProgress(name) {
+  const f = flow();
+  const i = f.indexOf(name);
+  $("progress").hidden = i < 0;
+  f.forEach((s, n) => {
+    const h = $(HEADING[s]);
+    h.querySelector(".num").textContent = String(n + 1);
+    h.setAttribute("aria-label", `Step ${n + 1} of ${f.length}: ${STEP_TITLE[s]}`);
+  });
+  if (i < 0) return;
+  $("step-count").textContent = `Step ${i + 1} of ${f.length}`;
+  [...$("progress-bar").children].forEach((seg, n) => {
+    seg.hidden = n >= f.length;
+    seg.dataset.state = n < i ? "done" : n === i ? "now" : "todo";
+  });
+}
+function renderReview() {
+  $("review-person").src = state.person;
+  if (state.itemId) {
+    $("review-garment").src = `/api/items/${encodeURIComponent(state.itemId)}/thumb`;
+    $("review-garment-name").textContent = `The seller's item: ${state.shared.item}`;
+  } else {
+    $("review-garment").src = state.garment;
+    $("review-garment-name").textContent = "The garment";
+  }
+  $("edit-garment").hidden = Boolean(state.itemId);
+}
+
+function goTo(name, { push = true, focus = true } = {}) {
+  if (!canEnter(name)) name = fallbackStep();
+  const dir = ORDER.indexOf(name) >= ORDER.indexOf(wiz.current) ? "forward" : "back";
+  speechStop();
+  clearError();
+  if (!state.busy) say("");
+  for (const s of ORDER) screenEl(s).hidden = s !== name;
+  screenEl(name).dataset.enter = dir;
+  wiz.current = name;
+  renderProgress(name);
+  syncItemCard();
+  if (name === "confirm") renderReview();
+  if (push) history.pushState({ step: name }, "");
+  if (focus) {
+    $("wizard").scrollIntoView({ block: "start" });
+    const heading = HEADING[name] || (state.resultId ? "h-result" : "h-working");
+    $(heading).focus({ preventScroll: true });
+  }
+}
+
+async function advance(kind) {
+  clearError();
+  if (loading[kind]) {
+    say("Please wait a moment. The photo is still being prepared.");
+    await loading[kind];
+  }
+  if (!state[kind]) {
+    return showError(kind === "person" ? "Choose a photo of yourself first." : "Choose a photo of the garment first.", $(kind));
+  }
+  goTo(kind === "person" && !state.itemId ? "garment" : "confirm");
+}
+$("next-person").addEventListener("click", () => advance("person"));
+$("next-garment").addEventListener("click", () => advance("garment"));
+$("back-garment").addEventListener("click", () => goTo("person"));
+$("back-confirm").addEventListener("click", () => goTo(state.itemId ? "person" : "garment"));
+$("edit-person").addEventListener("click", () => goTo("person"));
+$("edit-garment").addEventListener("click", () => goTo("garment"));
+
+// The phone's Back button moves between steps instead of leaving the fitting room.
+window.addEventListener("popstate", (e) => {
+  const step = e.state && e.state.step;
+  if (!step) return;
+  if (state.busy && step !== "result") return goTo("result");
+  goTo(step, { push: false });
+});
+
+/* ---------- view the try-on picture larger ---------- */
+
+const viewer = $("viewer");
+function setZoom(on) {
+  viewer.dataset.zoom = on ? "in" : "out";
+  $("viewer-zoom").textContent = on ? "Zoom out" : "Zoom in";
+}
+function openViewer() {
+  const src = $("result-img").getAttribute("src");
+  if (!src) return;
+  if (typeof viewer.showModal !== "function") {
+    window.open(src, "_blank", "noopener");
+    return;
+  }
+  $("viewer-img").src = src;
+  $("viewer-img").alt = $("result-img").alt;
+  setZoom(false);
+  viewer.showModal();
+}
+$("result-open").addEventListener("click", openViewer);
+$("result-view").addEventListener("click", openViewer);
+$("viewer-close").addEventListener("click", () => viewer.close());
+$("viewer-zoom").addEventListener("click", () => setZoom(viewer.dataset.zoom !== "in"));
+$("viewer-img").addEventListener("click", () => setZoom(viewer.dataset.zoom !== "in"));
+viewer.addEventListener("click", (e) => { if (e.target === viewer) viewer.close(); });
 
 refreshQuota();
 showSellerPick();
+history.replaceState({ step: "person" }, "");
+goTo("person", { push: false, focus: false });
+delete screenEl("person").dataset.enter; // no slide-in when the page first opens
 
 /* ---------- a seller's shared item, opened from a link like /i/abc123 ---------- */
 
@@ -699,12 +900,11 @@ async function openSharedItem(id) {
       $("item-img").src = `/api/items/${encodeURIComponent(id)}/photo`;
       $("item-img").alt = `The seller's photo of ${data.item}`;
       $("item-img").hidden = false;
-      $("garment-step").hidden = true;
-      $("h-go").querySelector(".num").textContent = "2";
-      $("try-lede").textContent = "The seller's item is ready below. Add a photo of yourself, then press Try it on. Press Read aloud to hear the description. This is a style preview, not a guarantee of fit.";
+      $("try-lede").textContent = "The seller's item is ready. Add a photo of yourself, press Next, then confirm. This is a style preview, not a guarantee of fit.";
     }
-    $("item-card").hidden = false;
-    announce(`Item: ${data.item}.${data.price ? ` Price: ${data.price}.` : ""} Add a photo of yourself, then press Try it on.`);
+    syncItemCard();
+    renderProgress(wiz.current);
+    announce(`Item: ${data.item}.${data.price ? ` Price: ${data.price}.` : ""} Add a photo of yourself, then press Next.`);
   } catch (e) {
     $("item-missing").textContent = e.message;
     $("item-missing").hidden = false;

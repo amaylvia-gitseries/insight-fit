@@ -85,6 +85,7 @@ function fillSellerForm() {
   $("seller-bank").value = s.bank || "";
   $("seller-holder").value = s.holder || "";
   $("seller-account").value = s.account || "";
+  $("seller-whatsapp").value = s.whatsapp || "";
 }
 
 function sellerError(message, field) {
@@ -103,12 +104,16 @@ $("seller-form").addEventListener("submit", async (event) => {
     bank: v("seller-bank"),
     holder: v("seller-holder"),
     account: v("seller-account"),
+    whatsapp: v("seller-whatsapp").replace(/[\s\-().+]/g, ""),
     listed: $("seller-listed").checked,
   };
   if (!data.item) return sellerError("Add the item name first.", $("seller-item"));
   if (data.link && !safeLink(data.link)) return sellerError("The payment link must start with https://", $("seller-link"));
   if (data.account && !/^[0-9 ]{6,24}$/.test(data.account)) {
     return sellerError("The account number should be digits only.", $("seller-account"));
+  }
+  if (data.whatsapp && !/^[1-9]\d{7,14}$/.test(data.whatsapp)) {
+    return sellerError("The WhatsApp number should start with the country code, for example 2348012345678, with no + sign or leading 0.", $("seller-whatsapp"));
   }
   if (data.link) data.link = safeLink(data.link);
   sellerError("");

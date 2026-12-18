@@ -349,6 +349,8 @@ export function createApp(options = {}) {
     maxTryons = 10, // try-ons per day, shared by everyone
     perVisitor = 5, // try-ons per day for one visitor
     maxItemsPerVisitor = 10,
+    geminiTimeoutMs = 40000, // one Gemini call
+    describeBudgetMs = 75000, // all Gemini calls for one description
     maxItemsPerDay = 200,
     fetchImpl = fetch,
     allowHttpResults = false,
@@ -442,7 +444,8 @@ export function createApp(options = {}) {
     return fail("Gemini could not write the description. Please try again.");
   }
 
-  async function postGemini(model, body) {
+  const tooSlow = () => new HttpError(504, "Gemini is taking too long to answer. Wait a moment, then press Try the description again.");
+  async function postGemini(model, body, deadline) {
     const endpoint = `${geminiBaseUrl}/models/${encodeURIComponent(model)}:generateContent`;
     for (let attempt = 0; attempt < 2; attempt++) {
       let r;
@@ -451,10 +454,11 @@ export function createApp(options = {}) {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": geminiApiKey },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(60000),
+          signal: AbortSignal.timeout(Math.max(100, Math.min(geminiTimeoutMs, deadline - Date.now()))),
         });
-      } catch {
-        if (attempt === 0) {
+      } catch (e) {
+        if (e && (e.name === "TimeoutError" || e.name === "AbortError")) throw Object.assign(tooSlow(), { tryNext: true });
+        if (attempt === 0 && Date.now() < deadline) {
           await sleep(1500);
           continue;
         }
@@ -462,18 +466,29 @@ export function createApp(options = {}) {
       }
       if (r.ok) return r.json();
       const errText = await r.text().catch(() => "");
-      if (attempt === 0 && (r.status === 500 || r.status === 503)) {
+      if (attempt === 0 && (r.status === 500 || r.status === 503) && Date.now() < deadline) {
         await sleep(1500);
         continue;
       }
-      throw geminiFail(r.status, errText);
+      const failure = geminiFail(r.status, errText);
+      if (r.status === 400 && /thinking/i.test(errText)) failure.badThinking = true;
+      throw failure;
     }
     throw new HttpError(502, "Gemini could not write the description. Please try again.");
   }
 
+  // Newer Gemini models "think" before answering, which is slow. A short thinking budget is plenty for this job.
+  const thinkingFor = (model) => {
+    const v = parseFloat((/^gemini-(\d+(?:\.\d+)?)-flash$/.exec(model) || [])[1]);
+    if (v >= 3) return { thinkingLevel: "low" };
+    if (v >= 2.5) return { thinkingBudget: 0 };
+    return null;
+  };
+
   async function describe(garment, result, quality) {
     const models = await pickModels();
-    const request = {
+    const deadline = Date.now() + describeBudgetMs;
+    const requestFor = (thinking) => ({
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
       contents: [
         {
@@ -489,21 +504,28 @@ export function createApp(options = {}) {
           ],
         },
       ],
-      generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
-    };
+      generationConfig: { responseMimeType: "application/json", temperature: 0.2, ...(thinking ? { thinkingConfig: thinking } : {}) },
+    });
     let data;
     let lastError;
     for (const model of models) {
-      try {
-        data = await postGemini(model, request);
-        break;
-      } catch (e) {
-        lastError = e;
-        if (!e.tryNext) throw e;
-        console.error(`[gemini] ${model} is not available right now, trying the next model`);
+      if (Date.now() >= deadline) break;
+      const thinking = thinkingFor(model);
+      for (const withThinking of thinking ? [true, false] : [false]) {
+        try {
+          data = await postGemini(model, requestFor(withThinking ? thinking : null), deadline);
+          break;
+        } catch (e) {
+          lastError = e;
+          if (e.badThinking && withThinking) continue; // this model does not accept the setting: ask again without it
+          if (!e.tryNext) throw e;
+          console.error(`[gemini] ${model} is not available right now, trying the next model`);
+          break;
+        }
       }
+      if (data) break;
     }
-    if (!data) throw lastError;
+    if (!data) throw lastError || tooSlow();
     const parts = data?.candidates?.[0]?.content?.parts;
     if (!Array.isArray(parts)) {
       console.error("[gemini] no candidate", JSON.stringify(data?.promptFeedback || {}).slice(0, 300));
@@ -598,7 +620,11 @@ export function createApp(options = {}) {
     if (account && !/^\d{6,24}$/.test(account.replace(/\s+/g, ""))) {
       throw new HttpError(400, "The account number should be digits only, between 6 and 24 of them.");
     }
-    return { item, price: text(body.price, 30), link, bank: text(body.bank, 60), holder: text(body.holder, 60), account };
+    const whatsapp = text(body.whatsapp, 30).replace(/[\s\-().+]/g, "");
+    if (whatsapp && !/^[1-9]\d{7,14}$/.test(whatsapp)) {
+      throw new HttpError(400, "The WhatsApp number should start with the country code, for example 2348012345678, with no + sign or leading 0.");
+    }
+    return { item, price: text(body.price, 30), link, bank: text(body.bank, 60), holder: text(body.holder, 60), account, whatsapp };
   };
   const cleanPhoto = (value) => {
     const head = "data:image/jpeg;base64,";
@@ -721,8 +747,8 @@ export function createApp(options = {}) {
     }
     const rec = await loadItem(id, req.method === "DELETE" && isAdmin(req));
     if (req.method === "GET") {
-      const { item, price, link, bank, holder, account, hasPhoto, listed } = rec;
-      return sendJson(res, 200, { id, item, price, link, bank, holder, account, hasPhoto: Boolean(hasPhoto), listed: Boolean(listed) });
+      const { item, price, link, bank, holder, account, whatsapp, hasPhoto, listed } = rec;
+      return sendJson(res, 200, { id, item, price, link, bank, holder, account, whatsapp: whatsapp || "", hasPhoto: Boolean(hasPhoto), listed: Boolean(listed) });
     }
     if (req.method === "PUT") {
       checkCode(req, rec);

@@ -428,3 +428,42 @@ input[type="file"]::file-selector-button {
 .mt-1 { margin-top: 1rem; }
 .mt-sm { margin: .75rem 0 0; }
 .pb-3 { padding-bottom: 3rem; }
+
+/* ---- fitting room: one screen at a time */
+.wizard-wrap { max-width: 44rem; }
+.wizard { overflow-x: clip; }
+.progress-wrap { margin: 0 0 1rem; }
+.step-count { margin: 0 0 .4rem; font-weight: 700; color: var(--muted); }
+.progress { display: flex; gap: .4rem; }
+.progress span { flex: 1; height: .5rem; border-radius: 99px; background: var(--line); }
+.progress span[data-state="done"] { background: var(--primary); opacity: .55; }
+.progress span[data-state="now"] { background: var(--primary); }
+.progress span[hidden] { display: none; }
+.msgs .error { margin-top: .75rem; }
+.screen { padding: 0 0 1rem; }
+.screen h2 { font-size: 1.7rem; margin-bottom: .3em; }
+.screen h2 .num { font-family: var(--serif); color: var(--primary); margin-right: .25em; }
+.screen h2:focus { outline: none; }
+@keyframes slide-from-right { from { opacity: 0; transform: translateX(2.5rem); } to { opacity: 1; transform: none; } }
+@keyframes slide-from-left { from { opacity: 0; transform: translateX(-2.5rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .screen[data-enter="forward"] { animation: slide-from-right .3s ease-out; }
+  .screen[data-enter="back"] { animation: slide-from-left .3s ease-out; }
+}
+.nav-actions { margin-top: 1.5rem; }
+.nav-actions .btn { min-width: 8rem; }
+.review { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0 1.25rem; }
+.review figure { margin: 0; }
+.review img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.review figcaption { margin: .4rem 0; font-weight: 600; }
+.zoom-btn { display: inline-block; max-width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoom-btn img { display: block; max-width: 100%; max-height: 32rem; width: auto; margin: .25rem 0; border: 1px solid var(--line); background: var(--surface); }
+.viewer { padding: 0; border: 0; width: 100%; max-width: 100%; height: 100%; max-height: 100%; background: #000; color: #fff; }
+.viewer::backdrop { background: #000; }
+.viewer-bar { display: flex; justify-content: flex-end; gap: .75rem; padding: .75rem 1rem; }
+.viewer .btn { background: #fff; color: #000; border-color: #fff; }
+.viewer .btn.secondary { background: transparent; color: #fff; border-color: #fff; }
+.viewer :focus-visible { outline: 3px solid #ffe600; outline-offset: 3px; }
+.viewer-body { display: flex; overflow: auto; height: calc(100vh - 4.5rem); height: calc(100dvh - 4.5rem); }
+.viewer-body img { margin: auto; max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+.viewer[data-zoom="in"] .viewer-body img { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
