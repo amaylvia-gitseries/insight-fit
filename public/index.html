@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InSight Fit: a virtual fitting room you can hear</title>
+  <meta name="description" content="A virtual fitting room for people who are blind, have low vision or are colour-blind. See a garment on yourself, then hear it described.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/js/boot.js"></script>
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></a>
+      <button type="button" id="menu-btn" class="tool-btn menu-btn" aria-expanded="false" aria-controls="site-menu">Menu</button>
+      <div id="site-menu" class="site-menu" data-open="true">
+        <nav aria-label="Main"><ul><li><a href="/" aria-current="page">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul></nav>
+        <div class="display">
+          <button type="button" id="display-btn" class="tool-btn" aria-expanded="false" aria-controls="display-panel">Display</button>
+          <div id="display-panel" class="display-panel" role="group" aria-label="Display settings" hidden>
+            <label class="check"><input type="checkbox" id="pref-large"><span>Larger text</span></label>
+            <label class="check"><input type="checkbox" id="pref-contrast"><span>High contrast</span></label>
+            <fieldset class="theme-set">
+              <legend>Colour theme</legend>
+              <label class="check"><input type="radio" name="theme" id="theme-light" value="light"><span>Light</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-dark" value="dark"><span>Dark</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-auto" value="auto"><span>Match my device</span></label>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Virtual fitting room</p>
+          <h1>See how it looks on you. Hear it described.</h1>
+          <p class="lede">InSight Fit is a fitting room for people who are blind, have low vision or are colour-blind. Add a photo of yourself and a photo of a garment. We show you wearing it, then describe the colours, pattern and length out loud.</p>
+          <div class="actions">
+            <a class="btn" href="/try">Open the fitting room</a>
+            <a class="btn quiet" href="/shop">Browse the shop</a>
+            <a class="btn quiet" href="#how">How it works</a>
+          </div>
+          <p class="fine mt-1">Free test version, for adults using photos of themselves.</p>
+        </div>
+        <aside class="example" aria-labelledby="example-title">
+          <span class="tag" id="example-title">Example</span>
+          <p class="summary">A knee-length dress with a fitted black top and an off-the-shoulder neckline. The skirt is an Ankara print in bright green, orange and pale yellow, with a draped wrap on one side.</p>
+          <dl class="facts">
+            <div><dt>Colours</dt><dd>black, bright green, orange, pale yellow</dd></div>
+            <div><dt>Length</dt><dd>just above the knee</dd></div>
+            <div><dt>Colour check</dt><dd>Bright green and orange can look alike to some people with red-green colour blindness.</dd></div>
+          </dl>
+          <p class="fine mt-sm">An illustration of the kind of description you get. Read aloud, with pause, on request.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band" id="how" aria-labelledby="how-title">
+      <div class="wrap band-grid">
+        <div>
+          <h2 id="how-title">How it works</h2>
+          <p class="prose">Four steps, each one usable with a screen reader or with large text.</p>
+        </div>
+        <ol class="steps-list">
+          <li>
+            <div>
+              <h3>Add two photos</h3>
+              <p>A clear, full-length photo of you, and a photo of the garment. Spoken tips explain what makes a good photo, and a quick check tells you if a photo is too dark or blurry.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>See it on you</h3>
+              <p>A virtual try-on, made with Clothsy AI, puts the garment on your photo.</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Hear it described</h3>
+              <p>Google Gemini writes a description in plain words. Press Read aloud, and pause whenever you like. Anything the photos do not make clear is marked "not sure".</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3>Check the colours, then decide</h3>
+              <p>Colour pairs that people with colour blindness often mix up are flagged. If a seller has added a price, you can pay them, or send the picture to a seller or tailor for approval.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="built-title">
+      <div class="wrap band-grid">
+        <div>
+          <h2 id="built-title">Made to be used without sight</h2>
+          <p class="prose">Nothing here depends on seeing the screen.</p>
+        </div>
+        <dl class="feature-list">
+          <div><dt>Read aloud, with pause</dt><dd>Every description can be spoken. Pause, resume or stop at any time.</dd></div>
+          <div><dt>Screen reader friendly</dt><dd>Labelled buttons, headings in order, and a short announcement when your description is ready.</dd></div>
+          <div><dt>Larger text and high contrast</dt><dd>Two switches under Display, remembered on your device.</dd></div>
+          <div><dt>Plain colour names</dt><dd>Colours are named in everyday words, such as dark navy blue, never codes.</dd></div>
+          <div><dt>Colour clash warnings</dt><dd>Pairs such as red and green, or blue and purple, are flagged when they may look alike.</dd></div>
+          <div><dt>Honest about doubt</dt><dd>Dark or blurry photos lower our confidence, and uncertain details are marked "not sure".</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="sell-title">
+      <div class="wrap band-grid">
+        <div>
+          <h2 id="sell-title">For sellers and tailors</h2>
+        </div>
+        <div class="prose">
+          <p>Selling or making clothes? Add a photo of your item, a price and a way to pay, then send shoppers one link, or list it on the Shop page. They try the item on, hear it described, then pay you directly or send you the picture for approval before you start sewing.</p>
+          <p>InSight Fit never handles the money. Payment goes through your own payment link or bank details.</p>
+          <p><a class="btn quiet" href="/sellers">Set up an item</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="limits-title">
+      <div class="wrap band-grid">
+        <div>
+          <h2 id="limits-title">What it is not</h2>
+        </div>
+        <div class="prose">
+          <p><strong>A style preview, not a fit guarantee.</strong> The try-on shows how a garment looks on you. It does not measure your size, so confirm the size with the seller.</p>
+          <p>Colours are judged from photos and can shift with the light. The description is written by an AI, which can be wrong. When it is unsure, it says so.</p>
+          <p><a href="/about">Read about accessibility and privacy</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap">
+        <h2 id="cta-title">Try a garment on, and hear how it looks.</h2>
+        <a class="btn" href="/try">Open the fitting room</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></div>
+        <p class="fine prose">A virtual fitting room for people who are blind, have low vision or are colour-blind. Built for HackTheFashion Global'26, in the Fashion for Everyone track.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul>
+      </nav>
+      <div>
+        <h2>Credits</h2>
+        <p class="fine">Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Type: Atkinson Hyperlegible Next, made by the Braille Institute, and Newsreader, both under the SIL Open Font License.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

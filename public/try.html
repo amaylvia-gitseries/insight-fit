@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitting room | InSight Fit</title>
+  <meta name="description" content="Add a photo of yourself and a photo of a garment, see it on you, and hear it described.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/js/boot.js"></script>
+  <script src="/js/site.js" defer></script>
+  <script src="/js/seller-store.js" defer></script>
+  <script src="/js/tryon.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></a>
+      <button type="button" id="menu-btn" class="tool-btn menu-btn" aria-expanded="false" aria-controls="site-menu">Menu</button>
+      <div id="site-menu" class="site-menu" data-open="true">
+        <nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try" aria-current="page">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul></nav>
+        <div class="display">
+          <button type="button" id="display-btn" class="tool-btn" aria-expanded="false" aria-controls="display-panel">Display</button>
+          <div id="display-panel" class="display-panel" role="group" aria-label="Display settings" hidden>
+            <label class="check"><input type="checkbox" id="pref-large"><span>Larger text</span></label>
+            <label class="check"><input type="checkbox" id="pref-contrast"><span>High contrast</span></label>
+            <fieldset class="theme-set">
+              <legend>Colour theme</legend>
+              <label class="check"><input type="radio" name="theme" id="theme-light" value="light"><span>Light</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-dark" value="dark"><span>Dark</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-auto" value="auto"><span>Match my device</span></label>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <p class="eyebrow">Fitting room</p>
+      <h1>Try it on, then hear how it looks</h1>
+      <p id="try-lede" class="lede">Add a photo of yourself and a photo of a garment, then press Try it on. Press Read aloud to hear the description. This is a style preview, not a guarantee of fit.</p>
+    </div>
+
+    <div class="wrap stage">
+      <div>
+        <section id="item-card" class="item-card" aria-labelledby="item-title" hidden>
+          <h2 id="item-title">The item you are trying on</h2>
+          <div class="item-body">
+            <img id="item-img" alt="" hidden>
+            <div>
+              <p id="item-name" class="item-name"></p>
+              <p id="item-price" class="item-price"></p>
+              <p class="fine">Shared by the seller. Add a photo of yourself below, then press Try it on.</p>
+              <p class="fine"><a href="/shop">Browse more items</a></p>
+              <p><button type="button" id="report-item" class="btn quiet">Report this item</button></p>
+              <p id="report-status" class="fine" role="status"></p>
+            </div>
+          </div>
+        </section>
+        <p id="item-missing" class="error" role="alert" hidden></p>
+        <form id="form" novalidate>
+          <section class="step" aria-labelledby="h-person">
+            <h2 id="h-person"><span class="num">1</span> Your photo</h2>
+            <p id="person-hint" class="hint">A clear, full-length photo of you, standing, with no one else in it.</p>
+            <details class="tips-box" open>
+            <summary>Tips for your photo</summary>
+            <ul id="tips-person" class="tips"></ul>
+            <button type="button" id="tips-person-read" class="btn secondary">Read the tips aloud</button>
+          </details>
+            <label for="person" class="field-label">Choose your photo</label>
+            <input type="file" id="person" accept="image/*" aria-describedby="person-hint">
+            <div id="person-preview" class="preview" hidden>
+              <img id="person-img" alt="Preview of your photo">
+            </div>
+            <p id="person-check" class="check-line" hidden></p>
+          </section>
+
+          <section class="step" id="garment-step" aria-labelledby="h-garment">
+            <h2 id="h-garment"><span class="num">2</span> The garment</h2>
+            <p id="garment-hint" class="hint">A clear photo of just the garment, laid flat or on a hanger.</p>
+            <details class="tips-box" open>
+            <summary>Tips for the garment photo</summary>
+            <ul id="tips-garment" class="tips"></ul>
+            <button type="button" id="tips-garment-read" class="btn secondary">Read the tips aloud</button>
+          </details>
+            <div id="seller-pick" class="seller-pick" hidden>
+              <p id="seller-pick-text"></p>
+              <button type="button" id="use-seller-photo" class="btn secondary">Use the seller's photo</button>
+            </div>
+            <label for="garment" class="field-label">Choose the garment photo</label>
+            <input type="file" id="garment" accept="image/*" aria-describedby="garment-hint">
+            <div id="garment-preview" class="preview" hidden>
+              <img id="garment-img" alt="Preview of the garment photo">
+            </div>
+            <p id="garment-check" class="check-line" hidden></p>
+          </section>
+
+          <section class="step" aria-labelledby="h-go">
+            <h2 id="h-go"><span class="num">3</span> Confirm and try it on</h2>
+            <label class="check">
+              <input type="checkbox" id="consent">
+              <span>I am 18 or older and I am the person in the photo. I agree that my photos are sent to Clothsy AI to make the try-on and to Google Gemini to describe it.</span>
+            </label>
+            <div class="actions">
+              <button type="submit" id="go" class="btn">Try it on</button>
+            </div>
+            <p id="status" class="status" role="status"></p>
+            <p id="timer" class="status" aria-hidden="true" hidden></p>
+            <div id="error" class="error" role="alert" hidden><strong>Problem:</strong> <span id="error-text"></span></div>
+            <p class="fine mt-1">Test version. InSight Fit does not save your photos. <a href="/about#privacy">How photos are handled</a>.</p>
+            <p id="quota" class="fine"></p>
+          </section>
+        </form>
+      </div>
+
+      <div>
+        <div id="empty" class="empty">
+          <h2>Your try-on will appear here</h2>
+          <p>After you press Try it on, you will see yourself in the garment, then a written and spoken description, a colour check, and, if a seller has set one up, the price and ways to pay.</p>
+        </div>
+
+        <section id="result" class="result" aria-labelledby="h-result" hidden>
+          <h2 id="h-result">Your try-on</h2>
+          <img id="result-img" alt="">
+          <div id="desc" hidden>
+            <h3>Description</h3>
+            <p id="summary" class="summary"></p>
+            <p id="caution" class="notice" hidden></p>
+            <dl id="facts" class="facts"></dl>
+            <h3>Colour check</h3>
+            <ul id="clashes" class="clashes"></ul>
+            <p id="clash-note"></p>
+            <p class="fine">Colours are judged from the photo and can shift with the lighting. This is a guide, not a medical test.</p>
+          </div>
+          <div id="shop" class="shop" hidden>
+            <h3>Item and price</h3>
+            <dl id="shop-facts" class="facts"></dl>
+            <p class="notice">Style preview, not a fit guarantee. Confirm your size with the seller before you pay.</p>
+            <div class="actions">
+              <button type="button" id="pay-link" class="btn">I like how this looks, pay</button>
+            </div>
+            <p id="pay-note" class="hint">This opens the seller's own payment page. You will leave InSight Fit to pay. Only pay a seller you trust.</p>
+            <div id="bank" hidden>
+              <h3>Pay by bank transfer</h3>
+              <dl id="bank-facts" class="facts"></dl>
+              <div class="actions">
+                <button type="button" id="copy-acct" class="btn secondary">Copy account number</button>
+              </div>
+            </div>
+            <h3>Send to the seller or tailor</h3>
+            <label for="share-note" class="field-label">Note for the seller (optional)</label>
+            <textarea id="share-note" rows="3" maxlength="300"></textarea>
+            <div class="actions">
+              <button type="button" id="share" class="btn secondary">Send to the seller or tailor</button>
+              <button type="button" id="shop-read" class="btn secondary">Read price and payment details aloud</button>
+            </div>
+            <p class="hint">Sending shares your try-on picture and description with the person you choose.</p>
+            <p id="shop-status" class="status" role="status"></p>
+          </div>
+          <div class="actions">
+            <button type="button" id="speak" class="btn" hidden>Read aloud</button>
+            <button type="button" id="stop" class="btn secondary" hidden>Stop</button>
+            <button type="button" id="retry" class="btn" hidden>Try the description again</button>
+            <button type="button" id="reset" class="btn secondary">Start over</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></div>
+        <p class="fine prose">A virtual fitting room for people who are blind, have low vision or are colour-blind. Built for HackTheFashion Global'26, in the Fashion for Everyone track.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul>
+      </nav>
+      <div>
+        <h2>Credits</h2>
+        <p class="fine">Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Type: Atkinson Hyperlegible Next, made by the Braille Institute, and Newsreader, both under the SIL Open Font License.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>For sellers and tailors | InSight Fit</title>
+  <meta name="description" content="Add an item, a price and a way to pay. Shoppers try it on, hear it described, then pay you or send you the picture.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/js/boot.js"></script>
+  <script src="/js/site.js" defer></script>
+  <script src="/js/seller-store.js" defer></script>
+  <script src="/js/sellers.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></a>
+      <button type="button" id="menu-btn" class="tool-btn menu-btn" aria-expanded="false" aria-controls="site-menu">Menu</button>
+      <div id="site-menu" class="site-menu" data-open="true">
+        <nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers" aria-current="page">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul></nav>
+        <div class="display">
+          <button type="button" id="display-btn" class="tool-btn" aria-expanded="false" aria-controls="display-panel">Display</button>
+          <div id="display-panel" class="display-panel" role="group" aria-label="Display settings" hidden>
+            <label class="check"><input type="checkbox" id="pref-large"><span>Larger text</span></label>
+            <label class="check"><input type="checkbox" id="pref-contrast"><span>High contrast</span></label>
+            <fieldset class="theme-set">
+              <legend>Colour theme</legend>
+              <label class="check"><input type="radio" name="theme" id="theme-light" value="light"><span>Light</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-dark" value="dark"><span>Dark</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-auto" value="auto"><span>Match my device</span></label>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <p class="eyebrow">For sellers and tailors</p>
+      <h1>Let customers try it on before they pay</h1>
+      <p class="lede">Add the item you are selling or making. After a shopper tries it on, they see your item name and price, and can pay you or send you the picture for approval.</p>
+    </div>
+
+    <div class="wrap split">
+      <form id="seller-form" novalidate>
+        <div class="field">
+          <label for="seller-item">Item name</label>
+          <input type="text" id="seller-item" maxlength="80" autocomplete="off" aria-describedby="item-hint">
+          <p id="item-hint" class="hint">Tailors can add the style being made, for example "Ankara wrap dress, made to order".</p>
+        </div>
+        <div class="field">
+          <label for="seller-photo">Photo of the item (optional)</label>
+          <input type="file" id="seller-photo" accept="image/*" aria-describedby="photo-hint">
+          <p id="photo-hint" class="hint">Just the item, laid flat or on a hanger, with nobody wearing it. Shoppers can then try it on without finding their own photo of it.</p>
+          <div id="seller-photo-preview" class="preview" hidden>
+            <img id="seller-photo-img" alt="Your photo of the item">
+            <button type="button" id="seller-photo-remove" class="btn quiet mt-sm">Remove the photo</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="seller-price">Price</label>
+          <input type="text" id="seller-price" maxlength="30" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="seller-link">Payment link (optional)</label>
+          <input type="text" id="seller-link" inputmode="url" maxlength="300" autocomplete="off" aria-describedby="link-hint">
+          <p id="link-hint" class="hint">Your own payment page, such as a Paystack or Flutterwave payment link. It must start with https://</p>
+        </div>
+        <div class="field">
+          <label for="seller-bank">Bank name (optional)</label>
+          <input type="text" id="seller-bank" maxlength="60" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="seller-holder">Account name (optional)</label>
+          <input type="text" id="seller-holder" maxlength="80" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="seller-account">Account number (optional)</label>
+          <input type="text" id="seller-account" inputmode="numeric" maxlength="24" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="seller-listed" checked><span>List this item on the public Shop page</span></label>
+          <p class="hint">Anyone who visits the Shop page will see the item name, price and photo. Payment details are shown only to someone who opens the item.</p>
+        </div>
+        <div id="seller-error" class="error" role="alert" hidden></div>
+        <p class="fine">When you press Save details, the item name, price, payment details and photo are stored online for 30 days, so that anyone with your link can see them. Only add what you are happy to share. Please do not upload photos of people.</p>
+        <div class="actions">
+          <button type="submit" class="btn">Save details</button>
+          <button type="button" id="seller-clear" class="btn secondary">Clear details</button>
+        </div>
+        <p id="seller-status" class="status" role="status"></p>
+        <div id="share-box" class="share-box" hidden>
+          <h2 id="share-title">Your link for shoppers</h2>
+          <p class="hint">Send this link to your customers. They open it, see your item, add a photo of themselves and try it on. It stops working after 30 days.</p>
+          <label for="share-url">Link</label>
+          <input type="text" id="share-url" readonly>
+          <div class="actions">
+            <button type="button" id="share-copy" class="btn">Copy link</button>
+            <button type="button" id="share-send" class="btn secondary" hidden>Share</button>
+            <a id="share-open" class="btn quiet" href="/try" target="_blank" rel="noopener">Open the link</a>
+          </div>
+          <p><button type="button" id="share-stop" class="btn quiet">Stop sharing this item</button></p>
+        </div>
+      </form>
+
+      <aside class="aside" aria-labelledby="how-shoppers">
+        <h2 id="how-shoppers">How shoppers see it</h2>
+        <ol>
+          <li>They open the link you send. Your item is already there, so they only add a photo of themselves.</li>
+          <li>They see the item on themselves and hear it described, with a colour check.</li>
+          <li>Your item name and price appear underneath, with the note "Style preview, not a fit guarantee".</li>
+          <li>They pay through your link or bank details, or send you the picture and a note for approval.</li>
+        </ol>
+        <p class="fine mt-1">InSight Fit never handles the money. Your details and photo are stored online for 30 days, only after you press Save details, and only so that people with your link can see the item. You can stop sharing at any time.</p>
+        <p class="mt-1"><a href="/try">Open the fitting room</a></p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></div>
+        <p class="fine prose">A virtual fitting room for people who are blind, have low vision or are colour-blind. Built for HackTheFashion Global'26, in the Fashion for Everyone track.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul>
+      </nav>
+      <div>
+        <h2>Credits</h2>
+        <p class="fine">Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Type: Atkinson Hyperlegible Next, made by the Braille Institute, and Newsreader, both under the SIL Open Font License.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

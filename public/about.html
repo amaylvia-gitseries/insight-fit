@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility and privacy | InSight Fit</title>
+  <meta name="description" content="What InSight Fit does for blind, low-vision and colour-blind users, what is not tested yet, and how photos are handled.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/js/boot.js"></script>
+  <script src="/js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></a>
+      <button type="button" id="menu-btn" class="tool-btn menu-btn" aria-expanded="false" aria-controls="site-menu">Menu</button>
+      <div id="site-menu" class="site-menu" data-open="true">
+        <nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about" aria-current="page">Accessibility</a></li></ul></nav>
+        <div class="display">
+          <button type="button" id="display-btn" class="tool-btn" aria-expanded="false" aria-controls="display-panel">Display</button>
+          <div id="display-panel" class="display-panel" role="group" aria-label="Display settings" hidden>
+            <label class="check"><input type="checkbox" id="pref-large"><span>Larger text</span></label>
+            <label class="check"><input type="checkbox" id="pref-contrast"><span>High contrast</span></label>
+            <fieldset class="theme-set">
+              <legend>Colour theme</legend>
+              <label class="check"><input type="radio" name="theme" id="theme-light" value="light"><span>Light</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-dark" value="dark"><span>Dark</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-auto" value="auto"><span>Match my device</span></label>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <p class="eyebrow">Accessibility and privacy</p>
+      <h1>What we built in, and what we have not tested</h1>
+      <nav class="toc prose" aria-label="On this page">
+        <ul>
+          <li><a href="#built-in">What is built in</a></li>
+          <li><a href="#tested">What we have and have not tested</a></li>
+          <li><a href="#privacy">How your photos are handled</a></li>
+          <li><a href="#limits">Limits</a></li>
+          <li><a href="#who">Who it is for</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="wrap doc pb-3"><div class="prose">
+      <h2 id="built-in">What is built in</h2>
+      <ul>
+        <li>Descriptions can be read aloud, with pause, resume and stop. The same goes for photo tips and a seller's price and payment details.</li>
+        <li>Screen-reader labels on every control, headings in order, and a short announcement when a description is ready.</li>
+        <li>Larger text and a high-contrast mode, under Display. Both are remembered on your device.</li>
+        <li>Colours named in plain words, with a warning when two colours may look alike to some people with colour blindness.</li>
+        <li>A check on each photo for darkness, brightness, blur and size, so the app can say when it is unsure.</li>
+        <li>Fonts chosen for legibility: Atkinson Hyperlegible Next, designed by the Braille Institute so that letters are hard to mistake for one another.</li>
+      </ul>
+
+      <h2 id="tested">What we have and have not tested</h2>
+      <p>We aim to meet WCAG 2.2 level AA. When this version was built, automated checks with the axe engine found no contrast, label or structure errors on any page in light, dark and high-contrast modes.</p>
+      <p>Automated checks find only some problems. We have not yet tested with a range of screen reader users, or with people who have colour blindness. The colour-clash list is a general guide, not a medical test, and shades matter: a light colour next to a dark one is usually easy to tell apart.</p>
+
+      <h2 id="privacy">How your photos are handled</h2>
+      <ul>
+        <li>Your photo and the garment photo are sent to Clothsy AI, which makes the try-on, and to Google Gemini, which writes the description.</li>
+        <li>InSight Fit does not save your photos. They are held in memory while a try-on runs.</li>
+        <li>Clothsy AI keeps the try-on picture at a web address for 24 hours.</li>
+        <li>This test version uses a free Gemini key. Under Google's free-tier terms, Google may use what is sent to improve its products. Please use only photos of yourself.</li>
+        <li>Photos are shrunk in your browser before sending, which also removes hidden details such as location.</li>
+        <li>When a seller presses Save details, the item name, price, payment details and one item photo are stored online for 30 days, so shoppers can open the seller's link. Stopping sharing deletes them. The seller's edit code is stored only as a one-way hash.</li>
+        <li>Items that a seller chooses to list appear on the Shop page for everyone: the name, price and a small photo. Payment details are shown only on the item's own page. Anyone can report an item, and an item reported by several people is taken down.</li>
+      </ul>
+
+      <h2 id="limits">Limits</h2>
+      <ul>
+        <li>The try-on is a style preview. It does not measure your size and is not a fit guarantee. Confirm size with the seller.</li>
+        <li>Colours are judged from photos and can shift with the lighting.</li>
+        <li>The description is written by an AI and can be wrong. When it is unsure, it says so and marks the detail "not sure".</li>
+        <li>InSight Fit never handles payments. Payment goes through the seller's own link or bank details.</li>
+      </ul>
+
+      <h2 id="who">Who it is for</h2>
+      <p>InSight Fit is for adults, using photos of themselves, and is built to be useful to people who are blind, have low vision or are colour-blind. It was built for HackTheFashion Global'26, in the Fashion for Everyone track.</p>
+      <p><a class="btn" href="/try">Open the fitting room</a></p>
+    </div></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></div>
+        <p class="fine prose">A virtual fitting room for people who are blind, have low vision or are colour-blind. Built for HackTheFashion Global'26, in the Fashion for Everyone track.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul>
+      </nav>
+      <div>
+        <h2>Credits</h2>
+        <p class="fine">Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Type: Atkinson Hyperlegible Next, made by the Braille Institute, and Newsreader, both under the SIL Open Font License.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

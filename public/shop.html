@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop | InSight Fit</title>
+  <meta name="description" content="Clothes that sellers and tailors have listed. Open one to try it on and hear it described.">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/js/boot.js"></script>
+  <script src="/js/site.js" defer></script>
+  <script src="/js/shop.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="/"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></a>
+      <button type="button" id="menu-btn" class="tool-btn menu-btn" aria-expanded="false" aria-controls="site-menu">Menu</button>
+      <div id="site-menu" class="site-menu" data-open="true">
+        <nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/shop" aria-current="page">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul></nav>
+        <div class="display">
+          <button type="button" id="display-btn" class="tool-btn" aria-expanded="false" aria-controls="display-panel">Display</button>
+          <div id="display-panel" class="display-panel" role="group" aria-label="Display settings" hidden>
+            <label class="check"><input type="checkbox" id="pref-large"><span>Larger text</span></label>
+            <label class="check"><input type="checkbox" id="pref-contrast"><span>High contrast</span></label>
+            <fieldset class="theme-set">
+              <legend>Colour theme</legend>
+              <label class="check"><input type="radio" name="theme" id="theme-light" value="light"><span>Light</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-dark" value="dark"><span>Dark</span></label>
+              <label class="check"><input type="radio" name="theme" id="theme-auto" value="auto"><span>Match my device</span></label>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap page-head">
+      <p class="eyebrow">Shop</p>
+      <h1>Items to try on</h1>
+      <p class="lede">Clothes that sellers and tailors have listed. Open one to try it on yourself and hear it described. Prices and payment are set by each seller, and every try-on is a style preview, not a guarantee of fit.</p>
+    </div>
+    <div class="wrap pb-3">
+      <p id="shop-status" class="status" role="status">Loading the shop...</p>
+      <ul id="shop-list" class="shop-grid" aria-label="Listed items"></ul>
+      <div id="shop-empty" class="empty" hidden>
+        <h2>Nothing is listed yet</h2>
+        <p>Sellers and tailors can list an item from the For sellers page.</p>
+        <p><a class="btn" href="/sellers">List an item</a></p>
+      </div>
+      <p><button type="button" id="shop-retry" class="btn secondary" hidden>Try again</button></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect width="40" height="40" rx="9" fill="#183a5a"/><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6"><circle cx="14" cy="11" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="14" cy="29" r="3"/><circle cx="26" cy="29" r="3"/></g><g fill="#e8b94a"><circle cx="26" cy="11" r="3.6"/><circle cx="14" cy="20" r="3.6"/></g></svg><span class="wordmark"><strong>InSight</strong> Fit</span></div>
+        <p class="fine prose">A virtual fitting room for people who are blind, have low vision or are colour-blind. Built for HackTheFashion Global'26, in the Fashion for Everyone track.</p>
+      </div>
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul><li><a href="/">Home</a></li><li><a href="/shop">Shop</a></li><li><a href="/try">Fitting room</a></li><li><a href="/sellers">For sellers</a></li><li><a href="/about">Accessibility</a></li></ul>
+      </nav>
+      <div>
+        <h2>Credits</h2>
+        <p class="fine">Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Type: Atkinson Hyperlegible Next, made by the Braille Institute, and Newsreader, both under the SIL Open Font License.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
