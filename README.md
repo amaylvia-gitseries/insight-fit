@@ -1,4 +1,4 @@
-InSight Fit
+# InSight Fit
 
 A virtual fitting room you can use without sight.
 
@@ -11,7 +11,7 @@ Devpost	<your-devpost-project-url>
 Demo video	<your-video-url>
 Code	https://github.com/amaylvia-gitseries/insight-fit
 
-Judge quick start
+# Judge quick start
 
 1. Open the live demo and go to Fitting room (/try).
 2. Add a clear photo of yourself (step 1), then a photo of a garment on its own (step 2).
@@ -23,13 +23,13 @@ Good to know:
 • To protect the Clothsy credits, the site allows 12 try-ons per day in total and 4 per visitor. If you hit a limit, the app says so in plain words.
 • Want to see the seller side? Open For sellers (/sellers), fill in an item, press Save details, and open the link it gives you.
 
-The problem
+# The problem
 
 Online clothes shopping is built around looking. Product photos, model shots and size charts all assume you can see them. For shoppers who are blind, have low vision or are colour-blind, the questions that matter are usually the ones the page does not answer: What colour is this, really? Where does it end on me? Will these two colours be hard to tell apart?
 
 Virtual try-on tools show the result as a picture and stop there. InSight Fit turns that picture into words, and is honest about how sure it is.
 
-What it does
+# What it does
 
 • Try-on. The shopper adds a photo of themselves and a photo of a garment. Clothsy AI makes the try-on picture. Tapping the picture opens it full size, with a Zoom in and Zoom out button.
 • Plain-words description. Google Gemini looks at the garment photo and the try-on picture and writes a short description meant to be heard: colours, pattern, neckline, sleeves, length, small details. Colours come from the garment's own photo, because a try-on can shift them. Length and fit come from the try-on picture.
@@ -38,7 +38,7 @@ What it does
 • Read aloud. The whole result can be read with Read aloud, Pause, Resume and Stop. The same goes for photo tips and a seller's price and payment details.
 • Seller links and a public Shop. A seller or tailor saves an item and shares one link. The shopper opens it, sees the item, tries it on, and pays the seller directly. The app never handles money.
 
-How it works
+# How it works
 
 flowchart LR
   A[Shopper photo + garment photo] --> B[Browser: shrink, strip metadata, check quality]
@@ -51,7 +51,7 @@ flowchart LR
   G --> H[Server checks: colour clashes, confidence, unsure fields]
   H --> I[Screen reader friendly result + read aloud]
 
-A few decisions worth knowing about:
+# A few decisions worth knowing about:
 
 • The model does not get the last word. Gemini returns structured JSON. The server cleans every field, then does the colour-clash check itself with fixed rules, so the warnings are consistent and do not depend on the model's mood.
 • Rules for the describer. The prompt tells Gemini never to comment on a person's body, skin, face, weight or age, never to say whether a garment is flattering, and never to guess things it cannot see, such as fabric, brand, size or price.
@@ -59,7 +59,7 @@ A few decisions worth knowing about:
 • Model fallback. The server finds the newest plain Gemini "flash" models available to the key and tries the next one if a model is busy or slow. A short thinking budget keeps answers fast.
 • No server memory for results. A try-on result is handed to the browser as an HMAC-signed token that expires after 23 hours, so the server does not need to remember anything between requests.
 
-For sellers and tailors
+# For sellers and tailors
 
 On /sellers, a seller adds an item name, price, payment details and one photo, then presses Save details. They get a link (/i/<id>) to share, and a private edit code (only a hash of it is stored).
 
@@ -67,7 +67,7 @@ On /sellers, a seller adds an item name, price, payment details and one photo, t
 • A seller can tick List this item on the public Shop page. The Shop shows name, price and a small picture. Payment details appear only on the item's own page.
 • Items expire after 30 days. Stopping sharing deletes the item. Anyone can report an item, and three different reporters take it down.
 
-Built with
+# Built with
 
 • Clothsy AI (clothsy-ai SDK) for the virtual try-on
 • Google Gemini (Gemini API, generateContent with image input) for descriptions
@@ -78,7 +78,7 @@ Built with
 • Web Speech API (speechSynthesis) for read aloud
 • Fonts: Atkinson Hyperlegible Next and Newsreader (SIL Open Font License, in public/fonts)
 
-Project layout
+# Project layout
 
 public/          the site: pages, css, fonts and js
   try.html       3-step fitting room
@@ -110,7 +110,7 @@ Locally, shared items live in memory and disappear when the server stops.
 
 To test the Clothsy API on its own, put shopper.jpg and garment.jpg next to tryon.mjs and run node tryon.mjs.
 
-Deploy on Vercel
+# Deploy on Vercel
 
 1. Push this repo to GitHub and import it in Vercel (framework preset Other, no build command).
 2. In Storage, add an Upstash Redis database. Vercel adds KV_REST_API_URL and KV_REST_API_TOKEN for you.
@@ -119,7 +119,7 @@ Deploy on Vercel
 
 If a key is missing, the site answers with a clear "not fully set up yet" message instead of crashing.
 
-Settings
+# Settings
 
 Variable	What it does	Default
 CLOTHSY_API_KEY	Clothsy AI key (required)	none
@@ -145,7 +145,7 @@ GET /api/status	Try-ons left today, and whether sharing is on.
 GET /api/shop	Listed items, newest first.
 /api/items (+ /:id, /photo, /thumb, /report)	Create, read, update, delete and report seller items.
 
-Privacy and safety
+# Privacy and safety
 
 • Shoppers' photos are never stored by this app. They are held in memory while a try-on runs.
 • Photos are shrunk in the browser before sending, which also removes hidden details such as location.
@@ -157,9 +157,9 @@ Privacy and safety
 • Credit guards. A shared daily cap and a per-visitor cap protect the try-on credits.
 • InSight Fit never handles payments. Shoppers pay the seller directly.
 
-Accessibility
+# Accessibility
 
-Built in:
+# Built in:
 
 • Read aloud with Pause, Resume and Stop
 • Screen-reader labels on every control, headings in order, and a short announcement when a description is ready
@@ -169,15 +169,15 @@ Built in:
 • Colours named in everyday words, never hex codes
 • A legible type choice made by the Braille Institute (Atkinson Hyperlegible Next)
 
-Tested so far: automated axe checks found no contrast, label or structure errors on any page in light, dark and high-contrast modes. We aim for WCAG 2.2 AA.
+# Tested so far: automated axe checks found no contrast, label or structure errors on any page in light, dark and high-contrast modes. We aim for WCAG 2.2 AA.
 
-User testing so far: a few people have tried InSight Fit as first-time users. None of them are blind, low-vision or colour-blind, so this tells us the steps are clear, not that the descriptions work for the people it is built for.
+# User testing so far: a few people have tried InSight Fit as first-time users. None of them are blind, low-vision or colour-blind, so this tells us the steps are clear, not that the descriptions work for the people it is built for.
 
-What testing changed: testers could not zoom in on the try-on picture, so we added a full-size viewer with a zoom button. They also found the description slow to appear, so we made it load faster.
+# What testing changed: testers could not zoom in on the try-on picture, so we added a full-size viewer with a zoom button. They also found the description slow to appear, so we made it load faster.
 
-Not tested yet: sessions with screen reader users and with people who are blind, low-vision or colour-blind. That is the next step, and we say so on the site's accessibility page.
+# Not tested yet: sessions with screen reader users and with people who are blind, low-vision or colour-blind. That is the next step, and we say so on the site's accessibility page.
 
-Limits, honestly
+# Limits, honestly
 
 • The try-on is a style preview, not a fit guarantee. It does not measure size. Confirm size with the seller.
 • Colours are judged from photos and can shift with lighting.
@@ -186,17 +186,17 @@ Limits, honestly
 • Daily limits apply because this is a hackathon build on free and trial credits.
 • Descriptions are in English only for now.
 
-What is next
+# What is next
 
 • Test with blind, low-vision and colour-blind shoppers and change what they tell us to change.
 • More languages for descriptions and read aloud.
 • Let sellers add a text description that shoppers hear before they upload anything.
 • Compare two garments by voice.
 
-Credits and licence
+# Credits and licence
 
 Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Fonts by the Braille Institute (Atkinson Hyperlegible Next) and Production Type (Newsreader), under the SIL Open Font License.
 
-Made by Ama (@AmaYlvia) for HackTheFashion Global'26.
+# Made by Ama (@AmaYlvia) for HackTheFashion Global'26.
 
-MIT licence. See LICENSE.
+# MIT licence. See LICENSE.
