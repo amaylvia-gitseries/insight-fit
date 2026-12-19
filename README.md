@@ -6,9 +6,9 @@ InSight Fit shows a garment on you, then describes it in plain spoken words: the
 
 Built for HackTheFashion Global'26, track **Fashion for Everyone**, on the Clothsy AI virtual try-on API.
 
-- **Live demo:** ADD-YOUR-VERCEL-LINK-HERE
+- **Live demo:** https://insight-fit.vercel.app
 - **Devpost project:** ADD-YOUR-DEVPOST-LINK-HERE
-- **Demo video:** ADD-YOUR-VIDEO-LINK-HERE
+- **Demo video:** https://youtu.be/ff4NYOf1AEE?si=d_afx8uEsKW8guas
 - **Code:** https://github.com/amaylvia-gitseries/insight-fit
 
 ## Judge quick start
