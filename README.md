@@ -169,13 +169,15 @@ GET /api/shop	Listed items, newest first.
 • Colours named in everyday words, never hex codes
 • A legible type choice made by the Braille Institute (Atkinson Hyperlegible Next)
 
-# Tested so far: automated axe checks found no contrast, label or structure errors on any page in light, dark and high-contrast modes. We aim for WCAG 2.2 AA.
+# Tests
 
-# User testing so far: a few people have tried InSight Fit as first-time users. None of them are blind, low-vision or colour-blind, so this tells us the steps are clear, not that the descriptions work for the people it is built for.
+Tested so far: automated axe checks found no contrast, label or structure errors on any page in light, dark and high-contrast modes. We aim for WCAG 2.2 AA.
 
-# What testing changed: testers could not zoom in on the try-on picture, so we added a full-size viewer with a zoom button. They also found the description slow to appear, so we made it load faster.
+User testing so far: a few people have tried InSight Fit as first-time users. None of them are blind, low-vision or colour-blind, so this tells us the steps are clear, not that the descriptions work for the people it is built for.
 
-# Not tested yet: sessions with screen reader users and with people who are blind, low-vision or colour-blind. That is the next step, and we say so on the site's accessibility page.
+What testing changed: testers could not zoom in on the try-on picture, so we added a full-size viewer with a zoom button. They also found the description slow to appear, so we made it load faster.
+
+Not tested yet: sessions with screen reader users and with people who are blind, low-vision or colour-blind. That is the next step, and we say so on the site's accessibility page.
 
 # Limits, honestly
 
@@ -197,6 +199,6 @@ GET /api/shop	Listed items, newest first.
 
 Virtual try-on by Clothsy AI. Descriptions by Google Gemini. Fonts by the Braille Institute (Atkinson Hyperlegible Next) and Production Type (Newsreader), under the SIL Open Font License.
 
-# Made by Ama (@AmaYlvia) for HackTheFashion Global'26.
+Made by Ama (@AmaYlvia) for HackTheFashion Global'26.
 
-# MIT licence. See LICENSE.
+MIT licence. See LICENSE.
